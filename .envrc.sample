@@ -1,1 +1,2 @@
+# Either the token itself or a 1Password secret reference, e.g. op://Private/Buildkite/credential
 export BUILDKITE_TOKEN=changeme
