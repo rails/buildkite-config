@@ -286,6 +286,15 @@ sed -i -E "s/changeme/$BUILDKITE_TOKEN/g" .envrc
 direnv allow
 ```
 
+#### Using 1Password
+
+If you store the token in 1Password, you can set `$BUILDKITE_TOKEN` to a [secret reference](https://developer.1password.com/docs/cli/secret-references/) instead of the token itself.
+The scripts will resolve it with the [1Password CLI](https://developer.1password.com/docs/cli/) (`op read`), so `op` must be installed and signed in.
+
+```
+export BUILDKITE_TOKEN="op://Private/Buildkite/credential"
+```
+
 ### Triggering builds with custom Initial Steps
 
 There are cases when you want to verify changes to the initial steps of a pipeline.

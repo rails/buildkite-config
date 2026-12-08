@@ -2,11 +2,18 @@
 # frozen_string_literal: true
 
 require "buildkit"
+require "open3"
 
 def buildkite_token
-  ENV.fetch("BUILDKITE_TOKEN") {
+  token = ENV.fetch("BUILDKITE_TOKEN") {
     raise "BUILDKITE_TOKEN undefined!\nMake sure your BUILDKITE_TOKEN has `write_pipelines` scope too!"
   }
+  return token unless token.start_with?("op://")
+
+  # Resolve 1Password secret references, e.g. op://Private/Buildkite/credential
+  secret, status = Open3.capture2("op", "read", "--no-newline", token)
+  raise "Failed to read BUILDKITE_TOKEN from 1Password reference #{token}" unless status.success?
+  secret
 end
 
 # Make sure your BUILDKITE_TOKEN has `write_pipelines` scope
