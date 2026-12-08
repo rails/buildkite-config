@@ -148,6 +148,7 @@ services:
 
   mariadb_service:
     <<: *mysql-defaults
+    command: --innodb-snapshot-isolation=OFF
     healthcheck:
       test: healthcheck.sh --su-mysql --connect --innodb_initialized
       interval: 1s
