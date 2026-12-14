@@ -27,6 +27,10 @@ module Buildkite::Config
           env[:RUBY_YJIT_ENABLE] = "1"
         end
 
+        if build_context.ruby.zjit_enabled?
+          env[:RUBY_ZJIT_ENABLE] = "1"
+        end
+
         if !(pre_steps).empty?
           env[:PRE_STEPS] = pre_steps.join(" && ")
         end
