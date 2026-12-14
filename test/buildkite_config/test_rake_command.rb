@@ -46,6 +46,20 @@ class TestRakeCommand < TestCase
     assert_equal expected, pipeline.to_h
   end
 
+  def test_depends_on_zjit
+    pipeline = PipelineFixture.new do
+      use Buildkite::Config::RakeCommand
+      ruby = Buildkite::Config::RubyConfig.zjit_ruby
+
+      command do
+        depends_on ruby.ruby_image
+      end
+    end
+
+    expected = { "steps" => [{ "depends_on" => ["rubylang/ruby:master"] }] }
+    assert_equal expected, pipeline.to_h
+  end
+
   def test_rake_command
     pipeline = PipelineFixture.new do
       build_context.ruby = Buildkite::Config::RubyConfig.new(prefix: "ruby:", version: Gem::Version.new("3.2"))
@@ -304,6 +318,31 @@ class TestRakeCommand < TestCase
     assert_equal "1", pipeline.to_h["steps"][0]["env"]["RUBY_YJIT_ENABLE"]
 
     refute_includes pipeline.to_h["steps"][0], "soft_fail"
+  end
+
+  def test_env_zjit
+    pipeline = PipelineFixture.new do
+      use Buildkite::Config::RakeCommand
+
+      build_context.ruby = Buildkite::Config::RubyConfig.zjit_ruby
+      build_context.stub(:rails_version, Gem::Version.new("7.1")) do
+        rake "test_env_zjit"
+      end
+    end
+
+    zjit = Buildkite::Config::RubyConfig.zjit_ruby
+
+    assert_equal 1, pipeline.to_h["steps"].size
+    assert_equal "test_env_zjit (zjit)", pipeline.to_h["steps"][0]["label"]
+    assert_equal "docker-image-#{zjit.image_key}", pipeline.to_h["steps"][0]["depends_on"][0]
+
+    assert_equal "buildkite-config-base:#{zjit.image_name_for("local")}", pipeline.to_h["steps"][0]["env"]["IMAGE_NAME"]
+
+    assert_includes pipeline.to_h["steps"][0]["env"], "RUBY_ZJIT_ENABLE"
+    assert_equal "1", pipeline.to_h["steps"][0]["env"]["RUBY_ZJIT_ENABLE"]
+    refute_includes pipeline.to_h["steps"][0]["env"], "RUBY_YJIT_ENABLE"
+
+    assert_equal true, pipeline.to_h["steps"][0]["soft_fail"]
   end
 
   def test_env_pre_steps
