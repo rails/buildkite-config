@@ -91,6 +91,13 @@ Buildkite::Builder.pipeline do
     }
     command "mkdir /tmp/preview"
     command "tar -xzf /tmp/preview.tar.gz -C /tmp/preview"
+    # The PR's code built the tarball, and wrangler reads it with the
+    # Cloudflare token in its environment. Wrangler follows symlinks, so a
+    # link to /proc/self/environ would publish the token. It also bundles a
+    # _worker.js, whose imports can read any file in the container. Fail on
+    # anything but regular files and directories, and on a _worker.js.
+    command "find /tmp/preview ! -type f ! -type d -print -exec false {} +"
+    command "test ! -e /tmp/preview/_worker.js"
     command "npm install wrangler@3"
     command "npx wrangler@3 pages deploy /tmp/preview --project-name=\"$$CLOUDFLARE_PAGES_PROJECT\" --branch=\"$$BUILDKITE_BRANCH\""
   end
