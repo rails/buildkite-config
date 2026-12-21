@@ -107,10 +107,8 @@ RUN set -ex && echo "--- :ruby: Updating RubyGems and Bundler" \
     && mkdir /rails
 
 WORKDIR /rails
-RUN if mysql --version 2>/dev/null | grep -qi mariadb; then \
-    printf '[client]\nssl=OFF\n' > $HOME/.my.cnf && \
-    chmod 600 $HOME/.my.cnf; \
-    fi
+RUN printf '[client-mariadb]\nssl-verify-server-cert=OFF\n' > $HOME/.my.cnf && \
+    chmod 600 $HOME/.my.cnf
 ENV RAILS_ENV=test RACK_ENV=test
 ENV JRUBY_OPTS="--dev -J-Xmx1024M"
 
